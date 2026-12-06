@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Rundown</title>
+</head>
+
+<body>
+    <h1>Rundown</h1>
+    <ul id="rundown"></ul>
+    <script>
+        async function render() {
+            const stories = await (await fetch("/stories")).json();
+            const list = document.getElementById("rundown");
+            list.innerHTML = "";
+            for (const s of stories) {
+                const li = document.createElement("li");
+                li.dataset.testid = "story";
+                li.innerHTML = `<span>${s.title}</span> · <span data-testid="status">${s.status}</span>
+          <button>Mark READY</button>`;
+                li.querySelector("button").onclick = async () => {
+                    await fetch(`/stories/${s.id}/status`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: "READY" }),
+                    });
+                    render();
+                };
+                list.appendChild(li);
+            }
+        }
+        render();
+    </script>
+</body>
+
+</html>
