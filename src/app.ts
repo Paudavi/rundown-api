@@ -27,6 +27,11 @@ export function createApp() {
         res.status(201).json(story);
     })
 
+    app.patch("/stories/:id/position", (req, res) => {
+        stories = moveStory(stories, req.params.id, req.body?.index);
+        res.json(stories);
+    });
+
     app.patch("/stories/:id/status", (req, res) => {
         const status = req.body?.status;
         if (!STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
